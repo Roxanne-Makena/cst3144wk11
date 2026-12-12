@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Vue.js Pet Depot</title>
+        <script src="https://cdn.jsdelivr.net/npm/vue@2.7.16/dist/vue.js"></script>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+        <script src="products.js"></script>
+        <link rel="manifest" href="petstore.webmanifest">
+        
+    </head>
+    <body>
+        <div id="app">
+            <header>
+                <h1>{{ sitename }}</h1>
+                <button v-on:click="showCheckout">
+                    {{ cartItemCount }}
+                    <span class="fas fa-cart-plus"></span> Checkout
+                </button>   
+            </header>
+            <main>
+                <div v-if="showProduct"></div>
+                <!-- code for product page -->
+                    <figure>
+                        <img v-bind:src="product.image">
+                    </figure>
+                    <h2 v-text="product.title"></h2>
+                    <p v-html="product.description"></p>
+                    <p>Price: {{product.price}}</p>
+                    <p>Available stock: {{ product.availableInventory }}</p>
+                    
+                    <button v-on:click="addToCart" v-if="canAddToCart">Add to Cart</button>
+                    <button disabled="disabled" v-else>Add to Cart</button> 
+                </div>
+                <div v-else>
+                    <h2>Checkout</h2>
+                    <!-- code for checkout page -->
+                </div>
+            </main>
+        </div>
+        <script type="text/javascript">
+            let webstore = new Vue({    //The Vue instance
+                el: '#app',  //The 'option object': DOM mounting point
+                data: {
+                    sitename:"Vue.js Pet Depot",
+                    product: products[0],
+                    cart:[],
+                    showProduct: true
+                },
+                methods: {
+                    addToCart: function () {
+                        this.cart.push(this.product.id);
+                        this.product.availableInventory--;
+                    },
+
+                    showCheckout() {
+                        this.showProduct = this.showProduct ? false : true;
+                    }
+                },
+                computed: {
+                    cartItemCount: function() {
+                        return this.cart.length;
+                    },
+                    canAddToCart: function(){
+                        // return this.product.availableInventory > this.cartItemCount;
+                        return this.product.availableInventory > 0;
+                    }
+                }
+            });
+
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('service-worker.js');
+            }
+        </script>
+    </body>
+</html>
+
